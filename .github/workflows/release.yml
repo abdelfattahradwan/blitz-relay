@@ -45,7 +45,7 @@ jobs:
 
       - uses: actions/setup-dotnet@v5.2.0
         with:
-          dotnet-version: '10.x'
+          dotnet-version: '11.x'
 
       - name: Publish BlitzRelay
         run: dotnet publish src/BlitzRelay/BlitzRelay.csproj -c Release -r ${{ matrix.rid }} -p:PublishSingleFile=true -p:Flavour=${{ matrix.flavour }}
@@ -54,7 +54,7 @@ jobs:
         uses: actions/upload-artifact@v7.0.1
         with:
           name: BlitzRelay-${{ matrix.rid }}-${{ matrix.flavour }}
-          path: src/BlitzRelay/bin/Release/net10.0/${{ matrix.rid }}/publish/
+          path: src/BlitzRelay/bin/Release/net11.0/${{ matrix.rid }}/publish/
 
   build-protocol:
     runs-on: ubuntu-latest
@@ -64,7 +64,7 @@ jobs:
 
       - uses: actions/setup-dotnet@v5.2.0
         with:
-          dotnet-version: '10.x'
+          dotnet-version: '11.x'
 
       - name: Build BlitzRelay.Protocol
         run: dotnet build src/BlitzRelay.Protocol/BlitzRelay.Protocol.csproj -c Release
