@@ -44,7 +44,11 @@ internal sealed class Server : IDisposable, INetLogger
 
 		_logger = logger;
 
+		#pragma warning disable S3010 // LiteNetLib's logger hook is static.
+
 		NetDebug.Logger = this;
+
+		#pragma warning restore S3010
 
 		_roomsByCode = new Dictionary<string, Room>(StringComparer.OrdinalIgnoreCase);
 
