@@ -138,9 +138,15 @@ internal static class RelayHttpApi
 
 		if (Encoding.UTF8.GetByteCount(request.DisplayName) > 255) return Results.BadRequest($"{nameof(CreateRoomRequest.DisplayName)} must be at most 255 bytes when UTF-8 encoded.");
 
-		if (request.Metadata is not null && request.Metadata.ContainsValue(null)) return Results.BadRequest($"{nameof(CreateRoomRequest.Metadata)} values must not be null.");
+		if (request.Metadata is not null)
+		{
+			foreach (MetadataValue value in request.Metadata.Values)
+			{
+				if (!value.HasValue) return Results.BadRequest($"{nameof(CreateRoomRequest.Metadata)} values must not be null.");
+			}
+		}
 
-		return Results.Ok(relayServer.CreateReservedRoom(request.MaximumClients, request.DisplayName, request.IsPublic, request.Metadata!));
+		return Results.Ok(relayServer.CreateReservedRoom(request.MaximumClients, request.DisplayName, request.IsPublic, request.Metadata));
 	}
 
 	private static IResult GetRooms(HttpContext context, Server relayServer, byte[] adminTokenBytes)
@@ -224,11 +230,17 @@ internal static class RelayHttpApi
 
 		if (request.DisplayName is not null && Encoding.UTF8.GetByteCount(request.DisplayName) > 255) return Results.BadRequest($"{nameof(PatchRoomRequest.DisplayName)} must be at most 255 bytes when UTF-8 encoded.");
 
-		if (request.MetadataToAdd is not null && request.MetadataToAdd.ContainsValue(null)) return Results.BadRequest($"{nameof(PatchRoomRequest.MetadataToAdd)} values must not be null.");
+		if (request.MetadataToAdd is not null)
+		{
+			foreach (MetadataValue value in request.MetadataToAdd.Values)
+			{
+				if (!value.HasValue) return Results.BadRequest($"{nameof(PatchRoomRequest.MetadataToAdd)} values must not be null.");
+			}
+		}
 
 		if (request.MetadataToRemove is not null && request.MetadataToRemove.Contains(null)) return Results.BadRequest($"{nameof(PatchRoomRequest.MetadataToRemove)} must not contain null.");
 
-		RoomSnapshot? snapshot = relayServer.PatchRoom(roomCode, request.DisplayName, request.MetadataToAdd!, request.MetadataToRemove!);
+		RoomSnapshot? snapshot = relayServer.PatchRoom(roomCode, request.DisplayName, request.MetadataToAdd, request.MetadataToRemove!);
 
 		return snapshot is null ? Results.NotFound() : Results.Ok(snapshot);
 	}
@@ -263,7 +275,7 @@ internal static class RelayHttpApi
 		ushort MaximumClients = 4096,
 		string? DisplayName = "",
 		bool IsPublic = false,
-		Dictionary<string, string?>? Metadata = null
+		Dictionary<string, MetadataValue>? Metadata = null
 	);
 
 	public sealed record VersionResponse
@@ -274,7 +286,7 @@ internal static class RelayHttpApi
 	public sealed record PatchRoomRequest
 	(
 		string? DisplayName = null,
-		Dictionary<string, string?>? MetadataToAdd = null,
+		Dictionary<string, MetadataValue>? MetadataToAdd = null,
 		List<string?>? MetadataToRemove = null
 	);
 }

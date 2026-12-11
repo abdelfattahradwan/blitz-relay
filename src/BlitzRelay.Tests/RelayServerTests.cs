@@ -737,13 +737,13 @@ public sealed class RelayServerTests
 	{
 		await using TestRelay relay = new();
 
-		RoomSnapshot reservedRoom = relay.Server.CreateReservedRoom(4, "Before", true, new Dictionary<string, string>
+		RoomSnapshot reservedRoom = relay.Server.CreateReservedRoom(4, "Before", true, new Dictionary<string, MetadataValue>
 		{
 			["mode"] = "casual",
 			["map"] = "dunes",
 		});
 
-		RoomSnapshot? patched = relay.Server.PatchRoom(reservedRoom.Code, "After", new Dictionary<string, string>
+		RoomSnapshot? patched = relay.Server.PatchRoom(reservedRoom.Code, "After", new Dictionary<string, MetadataValue>
 		{
 			["mode"] = "ranked",
 		}, ["map"]);
@@ -754,7 +754,9 @@ public sealed class RelayServerTests
 
 		Assert.HasCount(1, patched.Metadata);
 
-		Assert.AreEqual("ranked", patched.Metadata["mode"]);
+		Assert.IsTrue(patched.Metadata["mode"].TryGetValue(out string? mode));
+
+		Assert.AreEqual("ranked", mode);
 
 		Assert.IsNull(relay.Server.PatchRoom("MISSING1", "After", null, null));
 	}

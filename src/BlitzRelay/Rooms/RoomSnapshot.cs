@@ -10,7 +10,7 @@ internal sealed record RoomSnapshot
 	int ConnectedClientCount,
 	bool HasHost,
 	bool HasPendingHostClaim,
-	Dictionary<string, string> Metadata
+	Dictionary<string, MetadataValue> Metadata
 )
 {
 	public static RoomSnapshot FromRoom(Room room)
@@ -25,7 +25,7 @@ internal sealed record RoomSnapshot
 			room.ClientsByVirtualId.Count,
 			room.HasActiveHost,
 			room.HasPendingHostClaim,
-			new Dictionary<string, string>(room.Metadata)
+			new Dictionary<string, MetadataValue>(room.Metadata)
 		);
 	}
 }

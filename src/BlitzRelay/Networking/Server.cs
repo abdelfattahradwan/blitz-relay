@@ -125,7 +125,7 @@ internal sealed class Server : IDisposable, INetLogger
 		return 0;
 	}
 
-	public RoomSnapshot CreateReservedRoom(ushort maximumClients, string displayName, bool isPublic, IReadOnlyDictionary<string, string>? metadata)
+	public RoomSnapshot CreateReservedRoom(ushort maximumClients, string displayName, bool isPublic, IReadOnlyDictionary<string, MetadataValue>? metadata)
 	{
 		lock (_mutex)
 		{
@@ -152,7 +152,7 @@ internal sealed class Server : IDisposable, INetLogger
 
 			if (metadata is not null)
 			{
-				foreach ((string key, string value) in metadata)
+				foreach ((string key, MetadataValue value) in metadata)
 				{
 					room.Metadata[key] = value;
 				}
@@ -228,7 +228,7 @@ internal sealed class Server : IDisposable, INetLogger
 		}
 	}
 
-	public RoomSnapshot? PatchRoom(string roomCode, string? displayName, IReadOnlyDictionary<string, string>? metadataToAdd, IReadOnlyList<string>? metadataToRemove)
+	public RoomSnapshot? PatchRoom(string roomCode, string? displayName, IReadOnlyDictionary<string, MetadataValue>? metadataToAdd, IReadOnlyList<string>? metadataToRemove)
 	{
 		lock (_mutex)
 		{
@@ -246,7 +246,7 @@ internal sealed class Server : IDisposable, INetLogger
 
 			if (metadataToAdd is not null)
 			{
-				foreach ((string key, string value) in metadataToAdd)
+				foreach ((string key, MetadataValue value) in metadataToAdd)
 				{
 					room.Metadata[key] = value;
 				}

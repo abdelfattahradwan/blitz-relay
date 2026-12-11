@@ -163,6 +163,8 @@ environment variable. `DELETE /rooms/{roomCode}`, `PATCH /rooms/{roomCode}`, and
 host had left: the relay promotes the longest-connected client to host. Only persistent rooms accept it; to remove the
 host of an ephemeral room, delete the room.
 
+Room metadata values can be strings, numbers, or booleans.
+
 **Create Room Request**
 
 ```json
@@ -171,7 +173,9 @@ host of an ephemeral room, delete the room.
   "displayName": "My Game Room",
   "isPublic": true,
   "metadata": {
-    "key": "value"
+    "mode": "ranked",
+    "round": 3,
+    "open": true
   }
 }
 ```

@@ -20,7 +20,7 @@ internal sealed class Room
 
 	public Dictionary<int, PeerConnection> ClientsByVirtualId { get; } = new();
 
-	public Dictionary<string, string> Metadata { get; } = new(StringComparer.OrdinalIgnoreCase);
+	public Dictionary<string, MetadataValue> Metadata { get; } = new(StringComparer.OrdinalIgnoreCase);
 
 	public int NextVirtualClientId { get; private set; } = 1;
 

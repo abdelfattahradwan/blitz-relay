@@ -278,7 +278,7 @@ components:
         metadata:
           type: [ object, 'null' ]
           additionalProperties:
-            type: string
+            type: [ string, number, boolean ]
           description: Optional key-value metadata for the room
 
     PatchRoomRequest:
@@ -290,7 +290,7 @@ components:
         metadataToAdd:
           type: [ object, 'null' ]
           additionalProperties:
-            type: string
+            type: [ string, number, boolean ]
           description: Metadata key-value pairs to add or overwrite
         metadataToRemove:
           type: [ array, 'null' ]
@@ -329,7 +329,7 @@ components:
         metadata:
           type: object
           additionalProperties:
-            type: string
+            type: [ string, number, boolean ]
           description: Room metadata
       required:
         - code

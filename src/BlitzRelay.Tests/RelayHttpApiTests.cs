@@ -240,6 +240,124 @@ public sealed class RelayHttpApiTests
 	}
 
 	[TestMethod]
+	public async Task CreateRoom_KeepsTheTypeOfEachMetadataValue()
+	{
+		await using TestHttpApi api = await TestHttpApi.StartAsync();
+
+		using HttpResponseMessage created = await api.SendAsync(HttpMethod.Post, "/rooms", TestHttpApi.AdminToken, """{"metadata":{"mode":"ranked","round":5,"ratio":0.5,"open":true}}""");
+
+		Assert.AreEqual(HttpStatusCode.OK, created.StatusCode);
+
+		using JsonDocument document = JsonDocument.Parse(await created.Content.ReadAsStringAsync());
+
+		JsonElement metadata = document.RootElement.GetProperty("metadata");
+
+		Assert.AreEqual("ranked", metadata.GetProperty("mode").GetString());
+
+		Assert.AreEqual(5d, metadata.GetProperty("round").GetDouble());
+
+		Assert.AreEqual(0.5d, metadata.GetProperty("ratio").GetDouble());
+
+		Assert.IsTrue(metadata.GetProperty("open").GetBoolean());
+	}
+
+	[TestMethod]
+	public async Task CreateRoom_KeepsNumericAndBooleanStringsAsStrings()
+	{
+		await using TestHttpApi api = await TestHttpApi.StartAsync();
+
+		using HttpResponseMessage created = await api.SendAsync(HttpMethod.Post, "/rooms", TestHttpApi.AdminToken, """{"metadata":{"round":"5","open":"true"}}""");
+
+		Assert.AreEqual(HttpStatusCode.OK, created.StatusCode);
+
+		using JsonDocument document = JsonDocument.Parse(await created.Content.ReadAsStringAsync());
+
+		JsonElement metadata = document.RootElement.GetProperty("metadata");
+
+		Assert.AreEqual("5", metadata.GetProperty("round").GetString());
+
+		Assert.AreEqual("true", metadata.GetProperty("open").GetString());
+	}
+
+	[TestMethod]
+	public async Task PatchRoom_KeepsTheTypeOfEachMetadataValue()
+	{
+		await using TestHttpApi api = await TestHttpApi.StartAsync();
+
+		RoomSnapshot room = api.Relay.Server.CreateReservedRoom(4, "Room", false, null);
+
+		using HttpResponseMessage patched = await api.SendAsync(HttpMethod.Patch, $"/rooms/{room.Code}", TestHttpApi.AdminToken, """{"metadataToAdd":{"mode":"casual","round":6,"open":false}}""");
+
+		Assert.AreEqual(HttpStatusCode.OK, patched.StatusCode);
+
+		RoomSnapshot? snapshot = api.Relay.Server.GetRoomSnapshot(room.Code);
+
+		Assert.IsNotNull(snapshot);
+
+		Assert.IsTrue(snapshot.Metadata["mode"].TryGetValue(out string? mode));
+
+		Assert.AreEqual("casual", mode);
+
+		Assert.IsTrue(snapshot.Metadata["round"].TryGetValue(out double round));
+
+		Assert.AreEqual(6d, round);
+
+		Assert.IsTrue(snapshot.Metadata["open"].TryGetValue(out bool open));
+
+		Assert.IsFalse(open);
+	}
+
+	[TestMethod]
+	public async Task ArrayAndObjectMetadataValues_ReturnBadRequestAndChangeNothing()
+	{
+		await using TestHttpApi api = await TestHttpApi.StartAsync();
+
+		RoomSnapshot room = api.Relay.Server.CreateReservedRoom(4, "Room", false, null);
+
+		using HttpResponseMessage createWithArray = await api.SendAsync(HttpMethod.Post, "/rooms", TestHttpApi.AdminToken, """{"metadata":{"maps":["dunes","harbour"]}}""");
+
+		Assert.AreEqual(HttpStatusCode.BadRequest, createWithArray.StatusCode);
+
+		using HttpResponseMessage createWithObject = await api.SendAsync(HttpMethod.Post, "/rooms", TestHttpApi.AdminToken, """{"metadata":{"rules":{"friendlyFire":true}}}""");
+
+		Assert.AreEqual(HttpStatusCode.BadRequest, createWithObject.StatusCode);
+
+		using HttpResponseMessage patchWithArray = await api.SendAsync(HttpMethod.Patch, $"/rooms/{room.Code}", TestHttpApi.AdminToken, """{"metadataToAdd":{"maps":["dunes"]}}""");
+
+		Assert.AreEqual(HttpStatusCode.BadRequest, patchWithArray.StatusCode);
+
+		Assert.HasCount(1, api.Relay.Server.GetRoomSnapshots());
+
+		Assert.IsEmpty(api.Relay.Server.GetRoomSnapshot(room.Code)!.Metadata);
+	}
+
+	[TestMethod]
+	public async Task OutOfRangeMetadataNumbers_ReturnBadRequestAndKeepRoomsReadable()
+	{
+		await using TestHttpApi api = await TestHttpApi.StartAsync();
+
+		RoomSnapshot room = api.Relay.Server.CreateReservedRoom(4, "Room", false, null);
+
+		using HttpResponseMessage createWithInfinity = await api.SendAsync(HttpMethod.Post, "/rooms", TestHttpApi.AdminToken, """{"metadata":{"score":1e400}}""");
+
+		Assert.AreEqual(HttpStatusCode.BadRequest, createWithInfinity.StatusCode);
+
+		using HttpResponseMessage patchWithInfinity = await api.SendAsync(HttpMethod.Patch, $"/rooms/{room.Code}", TestHttpApi.AdminToken, """{"metadataToAdd":{"score":-1e400}}""");
+
+		Assert.AreEqual(HttpStatusCode.BadRequest, patchWithInfinity.StatusCode);
+
+		Assert.IsEmpty(api.Relay.Server.GetRoomSnapshot(room.Code)!.Metadata);
+
+		using HttpResponseMessage rooms = await api.SendAsync(HttpMethod.Get, "/rooms", TestHttpApi.AdminToken);
+
+		Assert.AreEqual(HttpStatusCode.OK, rooms.StatusCode);
+
+		using JsonDocument document = JsonDocument.Parse(await rooms.Content.ReadAsStringAsync());
+
+		Assert.AreEqual(1, document.RootElement.GetArrayLength());
+	}
+
+	[TestMethod]
 	public async Task GetRoom_WhenRoomIsMissing_ReturnsNotFound()
 	{
 		await using TestHttpApi api = await TestHttpApi.StartAsync();
