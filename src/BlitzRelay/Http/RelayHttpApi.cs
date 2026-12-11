@@ -30,6 +30,8 @@ internal static class RelayHttpApi
 			{
 				CorsConfiguration? cors = relayHostOptions.Cors;
 
+				#pragma warning disable S5122 // Permissive by default; restricted with --cors.
+
 				if (cors is null)
 				{
 					configure.AllowAnyOrigin()
@@ -49,6 +51,8 @@ internal static class RelayHttpApi
 				{
 					configure.AllowAnyOrigin();
 				}
+
+				#pragma warning restore S5122
 
 				if (cors.AllowedMethods is { Length: > 0 } methods)
 				{
